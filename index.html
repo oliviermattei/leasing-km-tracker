@@ -3,233 +3,453 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f1115" />
+  <meta name="theme-color" content="#F3F2EF" />
   <title>Km Leasing</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon-180.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Km Leasing" />
   <style>
+    /* Polices auto-hébergées : la PWA doit garder sa typo hors ligne. */
+    @font-face {
+      font-family: "Space Grotesk"; src: url("fonts/space-grotesk-latin.woff2") format("woff2");
+      font-weight: 400 700; font-style: normal; font-display: swap;
+    }
+    @font-face {
+      font-family: "Archivo"; src: url("fonts/archivo-latin.woff2") format("woff2");
+      font-weight: 400 600; font-style: normal; font-display: swap;
+    }
+
     :root {
-      --bg: #0f1115;
-      --card: #1a1d24;
-      --card-2: #232733;
-      --text: #f2f4f8;
-      --muted: #9aa3b2;
-      --faint: #6b7280;
-      --accent: #4f8cff;
-      --danger: #ff5c5c;
-      --danger-bg: #2a1618;
-      --success: #34d399;
-      --success-bg: #12241d;
-      --accent-bg: #14203a;
-      --border: rgba(255,255,255,0.08);
-      --radius: 16px;
+      color-scheme: light;
+      --bg: #F3F2EF;
+      --surface: #FFFFFF;
+      --line: #E4E2DC;
+      --line-soft: #EEEBE4;
+      --line-strong: #CFCEC7;
+      --ink: #17191B;
+      --muted: #6E7069;
+      --faint: #86887F;
+      --fainter: #A9AAA2;
+      --rouge: #D13B30;
+      --rouge-soft: #FDF0EE;
+      --rouge-border: #F5D8D3;
+      --vert: #0F8069;
+      --vert-soft: #EDF6F3;
+      --vert-border: #D3E7E0;
+      --radius: 6px;
+      --sans: "Archivo", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --grotesk: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
     }
-    @media (prefers-color-scheme: light) {
-      :root {
-        --bg: #f4f5f7;
-        --card: #ffffff;
-        --card-2: #f0f2f5;
-        --text: #14171f;
-        --muted: #5f6773;
-        --faint: #9aa1ac;
-        --danger-bg: #fdecec;
-        --success-bg: #e6f7f0;
-        --accent-bg: #e8f0ff;
-        --border: rgba(0,0,0,0.08);
-      }
-    }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: var(--sans);
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
       min-height: 100vh;
-      padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 24px);
-      max-width: 460px;
+      max-width: 430px;
       margin: 0 auto;
+      padding: env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 30px);
       -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
     }
-    header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 20px 4px 8px;
-    }
-    header h1 { font-size: 17px; font-weight: 600; margin: 0; letter-spacing: -0.2px; }
-    .icon-btn {
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      width: 40px; height: 40px; border-radius: 12px; font-size: 20px;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-    .icon-btn:active { transform: scale(0.94); }
+    .num { font-family: var(--grotesk); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+    .lbl { font-size: 10.5px; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: var(--faint); margin: 0; }
+    .lbl.faint { color: var(--fainter); }
+    .txt { font-size: 11.5px; color: var(--muted); margin: 0; }
+    .pad { padding: 0 20px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+    .stack { display: flex; flex-direction: column; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 
-    .hero { text-align: center; padding: 22px 0 10px; }
-    .hero .label { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
-    .hero .big { font-size: 52px; font-weight: 700; line-height: 1; margin: 0; letter-spacing: -1.5px; }
-    .hero .sub { font-size: 13px; color: var(--faint); margin: 10px 0 0; }
-
-    .row { display: flex; gap: 10px; margin: 16px 0; }
-    .stat {
-      flex: 1; background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px;
+    /* --- barre de titre --- */
+    header { display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 0; }
+    .wordmark { display: flex; align-items: center; gap: 9px; }
+    .wordmark p { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.03em; }
+    .gear {
+      display: flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--line); cursor: pointer; padding: 0;
     }
-    .stat .k { font-size: 12px; color: var(--muted); margin: 0 0 5px; }
-    .stat .v { font-size: 17px; font-weight: 600; margin: 0; }
-    .stat .s { font-size: 12px; color: var(--faint); margin: 3px 0 0; }
+    .gear:active { transform: scale(0.94); }
 
-    .field { margin: 20px 0; }
-    .field label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 8px; }
-    .input-wrap { display: flex; align-items: center; gap: 8px; }
-    input[type="number"], input[type="date"] {
-      flex: 1; width: 100%; font-size: 17px; font-family: inherit;
-      background: var(--card); color: var(--text);
-      border: 1px solid var(--border); border-radius: 12px;
-      padding: 13px 14px; outline: none;
+    /* --- 1 · verdict --- */
+    .verdict {
+      --accent: var(--ink);
+      margin: 0 20px; padding: 20px 20px 18px;
+      background: var(--accent); border-radius: var(--radius); color: #fff;
     }
-    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
-    .unit { font-size: 15px; color: var(--muted); }
+    .verdict.is-over { --accent: var(--rouge); }
+    .verdict.is-under { --accent: var(--vert); }
+    .v-date { margin: 0; font-size: 11.5px; color: rgba(255,255,255,0.82); }
+    .v-title { margin: 13px 0 0; font-size: 13.5px; font-weight: 500; color: rgba(255,255,255,0.94); }
+    .v-value { margin: 2px 0 0; font-size: 54px; font-weight: 700; line-height: 1; }
+    .gauge { margin-top: 22px; }
+    .g-track { position: relative; height: 22px; }
+    .g-track i { position: absolute; left: 0; top: 7px; height: 8px; border-radius: 2px; }
+    .g-bg { right: 0; background: rgba(255,255,255,0.3); }
+    .g-fill { width: 0; background: #fff; transition: width 0.25s ease; }
+    .g-tick { position: absolute; left: 70%; top: 0; width: 1px; height: 22px; background: rgba(255,255,255,0.9); }
+    .g-legend { display: flex; justify-content: space-between; gap: 10px; margin-top: 7px; }
+    .g-legend p { margin: 0; font-size: 11.5px; color: rgba(255,255,255,0.72); }
+    .g-legend span { color: #fff; font-weight: 500; }
 
-    #result { display: none; }
-    .status {
-      display: flex; align-items: center; gap: 12px;
-      border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px;
+    /* --- 2 · saisie --- */
+    /* le corps espace ses sections de 26 px ; la saisie se recolle au verdict (18 px). */
+    .saisie { margin: -8px 20px 0; padding: 14px 14px 13px; }
+    .input-row { display: flex; align-items: stretch; gap: 8px; margin-top: 10px; }
+    .input-box {
+      flex-grow: 1; flex-basis: 0; min-width: 0;
+      display: flex; align-items: baseline; gap: 6px;
+      background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 11px 12px;
     }
-    .status .em { font-size: 26px; line-height: 1; }
-    .status .t { font-size: 16px; font-weight: 600; margin: 0; }
-    .status .d { font-size: 13px; margin: 2px 0 0; opacity: 0.85; }
+    .input-box:focus-within { border-color: var(--ink); }
+    .input-box input {
+      flex-grow: 1; flex-basis: 0; min-width: 0;
+      font-family: var(--grotesk); font-variant-numeric: tabular-nums;
+      font-size: 21px; font-weight: 500; color: var(--ink);
+      background: none; border: none; padding: 0; outline: none;
+    }
+    .input-box .unit { font-size: 12px; color: var(--faint); }
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      font-family: inherit; font-size: 13px; font-weight: 600;
+      border-radius: var(--radius); padding: 13px 16px; cursor: pointer; white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-ink { color: #fff; background: var(--ink); border: 1px solid var(--ink); }
+    .btn-quiet { color: var(--ink); background: var(--bg); border: 1px solid var(--line); }
+    .hint { margin: 10px 0 0; font-size: 11.5px; color: var(--faint); line-height: 1.45; }
 
-    .line {
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
-    }
-    .line .k { font-size: 13px; color: var(--muted); margin: 0; }
-    .line .s { font-size: 12px; color: var(--faint); margin: 3px 0 0; }
-    .line .v { font-size: 22px; font-weight: 700; margin: 0; }
+    /* --- 3 · échéance · 4 · rythme --- */
+    #result { display: none; flex-direction: column; gap: 8px; }
+    #result.on { display: flex; }
+    .stat { padding: 13px 14px; }
+    .stat .big { font-size: 21px; font-weight: 700; margin: 7px 0 0; }
+    .stat .sub { margin: 5px 0 0; font-size: 11.5px; line-height: 1.35; color: var(--muted); }
+    #cost-card.is-over { background: var(--rouge-soft); border-color: var(--rouge-border); }
+    #cost-card.is-over .lbl, #cost-card.is-over .big { color: var(--rouge); }
+    #cost-card.is-under { background: var(--vert-soft); border-color: var(--vert-border); }
+    #cost-card.is-under .lbl, #cost-card.is-under .big { color: var(--vert); }
+    .rythme { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 14px; }
+    .rythme .big { margin: 0; font-size: 20px; font-weight: 700; }
+    .rythme .sub { margin: 3px 0 0; font-size: 11.5px; color: var(--faint); }
+    .is-over-txt { color: var(--rouge); }
+    .is-under-txt { color: var(--vert); }
 
-    dialog {
-      width: calc(100% - 32px); max-width: 420px; border: none; border-radius: 20px;
-      background: var(--card); color: var(--text); padding: 22px 20px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    /* --- 5 · graphe · 6 · relevés : cartes cliquables --- */
+    .card-btn {
+      display: block; width: 100%; text-align: left; font: inherit; color: inherit;
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      cursor: pointer; padding: 14px 12px 12px;
     }
-    dialog::backdrop { background: rgba(0,0,0,0.55); backdrop-filter: blur(2px); }
-    dialog h2 { font-size: 18px; margin: 0 0 18px; }
-    .settings-field { margin-bottom: 16px; }
-    .settings-field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-    .btns { display: flex; gap: 10px; margin-top: 22px; }
-    button.primary, button.ghost {
-      flex: 1; font-family: inherit; font-size: 15px; font-weight: 600;
-      padding: 13px; border-radius: 12px; cursor: pointer; border: 1px solid var(--border);
-    }
-    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    button.ghost { background: transparent; color: var(--text); }
-    button:active { transform: scale(0.97); }
+    .card-btn:hover { border-color: var(--line-strong); }
+    .card-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+    #chart { width: 100%; height: auto; display: block; overflow: visible; }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line-soft); }
+    .legend span { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--faint); }
+    .legend i { display: block; width: 13px; height: 2px; }
+    .legend i.theo { height: 0; border-top: 1.5px dashed var(--fainter); }
+    .legend i.down { background: var(--vert); }
+    .legend i.up { background: var(--rouge); }
+    .empty { font-size: 12px; color: var(--faint); margin: 0; line-height: 1.5; }
+    .link-all { font: inherit; font-size: 10.5px; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rouge); background: none; border: none; padding: 0; cursor: pointer; }
 
-    footer { text-align: center; font-size: 12px; color: var(--faint); margin-top: 28px; }
-    #install-btn { display: none; margin: 18px auto 0; }
-    a.link { color: var(--accent); text-decoration: none; }
+    #last-card { padding: 2px 14px; }
+    .hist { list-style: none; margin: 0; padding: 0; }
+    .hist li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line-soft); }
+    .hist li:first-child { border-top: none; }
+    .hist .d { margin: 0; font-size: 14px; font-weight: 500; }
+    .hist .g { margin: 3px 0 0; font-size: 11.5px; }
+    .hist .v { margin: 0; font-size: 15px; font-weight: 700; }
+    .hist-del {
+      display: flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px; flex-shrink: 0;
+      background: none; border: none; border-radius: var(--radius); cursor: pointer; padding: 0;
+    }
+
+    /* --- 7 · contrat --- */
+    .contract { gap: 14px; }
+    .contract .v { margin: 5px 0 0; font-size: 15px; font-weight: 600; }
+
+    footer { text-align: center; font-size: 11px; color: var(--fainter); margin: 0 20px; }
+    #install-btn { display: none; margin: 0 20px; }
+
+    /* --- feuilles modales --- */
+    dialog { border: none; padding: 0; background: none; max-width: none; max-height: none; }
+    dialog::backdrop { background: rgba(23,25,27,0.55); }
+    .sheet { display: flex; flex-direction: column; background: var(--surface); color: var(--ink); overflow: hidden; }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 10px 12px 18px; border-bottom: 1px solid var(--line-soft); }
+    .sheet-head .t { margin: 0; font-size: 15px; font-weight: 700; }
+    .sheet-head .s { margin: 3px 0 0; }
+    .sheet-close { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; background: none; border: none; border-radius: var(--radius); cursor: pointer; padding: 0; }
+    .sheet-body { flex-grow: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .sheet-foot { padding: 12px 18px; border-top: 1px solid var(--line-soft); background: #F9F8F5; }
+
+    /* historique : boîte centrée */
+    #history { margin: auto; width: calc(100% - 32px); max-width: 360px; }
+    #history .sheet { border: 1px solid var(--line); border-radius: 8px; max-height: min(560px, 80vh); }
+    #history .sheet-body { padding: 0 16px; }
+
+    /* réglages : feuille pleine hauteur */
+    #settings { width: 100%; max-width: 430px; height: 100%; margin: 0 auto; }
+    #settings .sheet { height: 100%; background: var(--bg); padding-bottom: env(safe-area-inset-bottom); }
+    #settings .sheet-head { background: var(--surface); border-bottom-color: var(--line); }
+    #settings .sheet-body { display: flex; flex-direction: column; gap: 22px; padding: 22px 20px 24px; }
+    #settings .sheet-foot { display: flex; gap: 8px; background: var(--surface); border-top-color: var(--line); padding: 12px 20px 20px; }
+    #settings .sheet-foot .btn { flex-grow: 1; flex-basis: 0; min-width: 0; padding: 14px 8px; font-size: 13.5px; }
+    .btn-outline { color: var(--ink); background: var(--surface); border: 1px solid var(--line); }
+
+    /* champs de réglage : une seule colonne, bords droits alignés */
+    .frow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+    .frow + .frow { border-top: 1px solid var(--line-soft); }
+    .frow > span:first-child { font-size: 13.5px; line-height: 1.3; }
+    .fbox {
+      display: flex; align-items: baseline; gap: 5px;
+      width: 134px; flex-shrink: 0;
+      background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px;
+    }
+    .fbox:focus-within { border-color: var(--ink); }
+    .fbox input {
+      flex-grow: 1; flex-basis: 0; min-width: 0;
+      font-family: var(--grotesk); font-variant-numeric: tabular-nums;
+      font-size: 15px; font-weight: 500; color: var(--ink); text-align: right;
+      background: none; border: none; padding: 0; outline: none;
+    }
+    .fbox input[type="date"] { text-align: left; }
+    .fbox .unit { font-size: 11.5px; color: var(--faint); flex-shrink: 0; }
+    .field-card { padding: 4px 14px; }
+    .storage { display: flex; align-items: flex-start; gap: 8px; margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--line-soft); }
+    .storage svg { flex-shrink: 0; margin-top: 1px; }
+
+    /* couleurs SVG du graphe (les variables CSS ne passent pas en attributs de présentation) */
+    .s-axis, .s-grid { stroke: var(--line-soft); }
+    .s-theo { stroke: var(--fainter); }
+    .s-today { stroke: var(--line-strong); }
+    .s-up { stroke: var(--rouge); }
+    .s-down { stroke: var(--vert); }
+    .f-up { fill: var(--rouge); }
+    .f-down { fill: var(--vert); }
+    .s-label { fill: var(--fainter); font-size: 9px; font-family: var(--grotesk); }
   </style>
 </head>
 <body>
+
   <header>
-    <h1>Km Leasing</h1>
-    <button class="icon-btn" id="open-settings" aria-label="Réglages">⚙︎</button>
+    <div class="wordmark">
+      <p class="num">KM LEASING</p>
+    </div>
+    <button class="gear" id="open-settings" aria-label="Réglages">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E7069" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-1.8-.3 1.6 1.6 0 00-1 1.5V21a2 2 0 11-4 0v-.1A1.6 1.6 0 008 19.4a1.6 1.6 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.6 1.6 0 00.3-1.8 1.6 1.6 0 00-1.5-1H2a2 2 0 110-4h.1A1.6 1.6 0 004.6 8a1.6 1.6 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.6 1.6 0 001.8.3H9a1.6 1.6 0 001-1.5V2a2 2 0 114 0v.1a1.6 1.6 0 001 1.5 1.6 1.6 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 00-.3 1.8V9a1.6 1.6 0 001.5 1H22a2 2 0 110 4h-.1a1.6 1.6 0 00-1.5 1z"/></svg>
+    </button>
   </header>
 
-  <section class="hero">
-    <p class="label">Kilométrage théorique aujourd'hui</p>
-    <p class="big" id="theo">—</p>
-    <p class="sub" id="theo-sub">—</p>
+  <!-- 1 · verdict -->
+  <section class="verdict" id="verdict">
+    <p class="v-date" id="v-date">—</p>
+    <p class="v-title num" id="v-title">—</p>
+    <p class="v-value num" id="v-value">—</p>
+    <div class="gauge" id="gauge">
+      <div class="g-track">
+        <i class="g-bg"></i>
+        <i class="g-fill" id="g-fill"></i>
+        <span class="g-tick"></span>
+      </div>
+      <div class="g-legend">
+        <p>Compteur <span class="num" id="g-real">—</span></p>
+        <p>Objectif <span class="num" id="g-theo">—</span></p>
+      </div>
+    </div>
   </section>
 
-  <div class="row">
-    <div class="stat">
-      <p class="k">Contrat</p>
-      <p class="v" id="stat-contract">—</p>
-      <p class="s" id="stat-duration">—</p>
+  <!-- 2 · saisie -->
+  <div class="card saisie">
+    <p class="lbl">Relevé du compteur</p>
+    <div class="input-row">
+      <label class="input-box" for="realkm">
+        <input id="realkm" type="number" inputmode="numeric" min="0" placeholder="0" />
+        <span class="unit">km</span>
+      </label>
+      <button class="btn btn-ink" id="add-reading">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        Relever
+      </button>
     </div>
-    <div class="stat">
-      <p class="k">Temps restant</p>
-      <p class="v" id="stat-remaining">—</p>
-      <p class="s" id="stat-dates">—</p>
-    </div>
+    <p class="hint" id="add-hint">Enregistre le relevé du jour pour alimenter le suivi.</p>
   </div>
 
-  <div class="field">
-    <label for="realkm">Kilométrage réel du compteur</label>
-    <div class="input-wrap">
-      <input id="realkm" type="number" inputmode="numeric" min="0" placeholder="Ex : 4200" />
-      <span class="unit">km</span>
+  <!-- 3 · échéance · 4 · rythme -->
+  <section id="result" class="pad">
+    <p class="lbl" style="margin-bottom: 2px;">À l’échéance, au rythme actuel</p>
+    <div class="grid2">
+      <div class="card stat">
+        <p class="lbl">Projection</p>
+        <p class="big num" id="proj">—</p>
+        <p class="sub" id="proj-delta">—</p>
+      </div>
+      <div class="card stat" id="cost-card">
+        <p class="lbl">Coût estimé</p>
+        <p class="big num" id="cost">—</p>
+        <p class="sub" id="cost-sub">—</p>
+      </div>
     </div>
-  </div>
-
-  <div id="result">
-    <div class="status" id="status">
-      <span class="em" id="status-em"></span>
+    <div class="card rythme">
       <div>
-        <p class="t" id="status-title"></p>
-        <p class="d" id="status-desc"></p>
+        <p class="lbl">Rythme moyen</p>
+        <p class="sub" style="margin: 5px 0 0; font-size: 11.5px; color: var(--faint);">cible <span class="num" id="target-month">—</span> km/mois</p>
+      </div>
+      <div style="text-align: right;">
+        <p class="big num" id="permonth">—</p>
+        <p class="sub" id="permonth-delta">—</p>
       </div>
     </div>
+  </section>
 
-    <div class="line">
-      <div>
-        <p class="k">Moyenne réelle</p>
-        <p class="s">cible : <span id="target-month">—</span> km/mois</p>
+  <!-- 5 · évolution -->
+  <section class="pad">
+    <div class="sec-head">
+      <p class="lbl">Évolution</p>
+      <p class="lbl faint" id="chart-range">—</p>
+    </div>
+    <div class="card-btn" id="chart-card" role="button" tabindex="0">
+      <svg id="chart" viewBox="0 0 310 130" role="img" aria-label="Graphe du kilométrage"></svg>
+      <div class="legend" id="chart-legend">
+        <span><i class="theo"></i>Objectif</span>
+        <span><i class="down"></i>Sous l’objectif</span>
+        <span><i class="up"></i>Au-dessus</span>
       </div>
-      <p class="v" id="permonth">—</p>
+      <p class="empty" id="chart-empty">Aucun relevé pour l’instant. Saisis ton kilométrage ci-dessus puis appuie sur « Relever ».</p>
     </div>
+  </section>
 
-    <div class="row">
-      <div class="stat">
-        <p class="k">Projection à échéance</p>
-        <p class="v" id="proj">—</p>
-        <p class="s">au rythme actuel</p>
+  <!-- 6 · trois derniers relevés -->
+  <section class="pad">
+    <div class="sec-head">
+      <p class="lbl">3 derniers relevés</p>
+      <button class="link-all" id="open-history">Tout l’historique ›</button>
+    </div>
+    <div class="card-btn" id="last-card" role="button" tabindex="0">
+      <ul class="hist" id="hist-last"></ul>
+      <p class="empty" id="hist-empty">Aucun relevé enregistré.</p>
+    </div>
+  </section>
+
+  <!-- 7 · contrat -->
+  <section class="pad">
+    <p class="lbl" style="margin-bottom: 10px;">Contrat</p>
+    <div class="card" style="padding: 14px;">
+      <div class="grid2 contract">
+        <div><p class="lbl faint">Forfait</p><p class="v num" id="stat-contract">—</p></div>
+        <div><p class="lbl faint">Durée</p><p class="v num" id="stat-duration">—</p></div>
+        <div><p class="lbl faint">Période</p><p class="v num" id="stat-dates">—</p></div>
+        <div><p class="lbl faint">Restant</p><p class="v num" id="stat-remaining">—</p></div>
       </div>
-      <div class="stat" id="cost-card">
-        <p class="k" id="cost-label">Coût km sup.</p>
-        <p class="v" id="cost">—</p>
-        <p class="s" id="cost-sub">—</p>
+    </div>
+  </section>
+
+  <button class="btn btn-quiet" id="install-btn">Installer l’application</button>
+
+  <footer id="footer-note">—</footer>
+
+  <!-- modale : historique complet -->
+  <dialog id="history" aria-label="Historique des relevés">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div>
+          <p class="t num">Historique des relevés</p>
+          <p class="txt s" id="hist-count">—</p>
+        </div>
+        <button class="sheet-close" id="close-history" aria-label="Fermer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E7069" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <ul class="hist" id="hist-list"></ul>
+      </div>
+      <div class="sheet-foot">
+        <p class="txt" style="line-height: 1.45;">Le graphe et l’écart du jour se recalculent à chaque suppression.</p>
       </div>
     </div>
-  </div>
+  </dialog>
 
-  <button class="icon-btn primary" id="install-btn" style="width:auto;padding:0 18px;height:44px;border-radius:12px;background:var(--accent);color:#fff;border:none;font-size:14px;font-weight:600;">
-    Installer l'application
-  </button>
+  <!-- écran des réglages -->
+  <dialog id="settings" aria-label="Réglages">
+    <div class="sheet">
+      <div class="sheet-head">
+        <p class="t num">Réglages</p>
+        <button class="sheet-close" id="cancel-settings" aria-label="Fermer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E7069" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+        </button>
+      </div>
 
-  <footer>
-    Répartition linéaire du kilométrage · <a href="#" id="edit-link" class="link">modifier le contrat</a>
-  </footer>
+      <div class="sheet-body">
+        <div class="stack" style="gap: 12px;">
+          <p class="lbl">Le contrat</p>
+          <div class="card field-card">
+            <label class="frow">
+              <span>Kilométrage total</span>
+              <span class="fbox"><input id="set-km" type="number" inputmode="numeric" min="1" /><span class="unit">km</span></span>
+            </label>
+            <label class="frow">
+              <span>Durée</span>
+              <span class="fbox"><input id="set-months" type="number" inputmode="numeric" min="1" step="1" /><span class="unit">mois</span></span>
+            </label>
+            <label class="frow">
+              <span>Date de début</span>
+              <span class="fbox"><input id="set-start" type="date" /></span>
+            </label>
+          </div>
+          <p class="txt" style="line-height: 1.45;" id="set-target-hint">—</p>
+        </div>
 
-  <dialog id="settings">
-    <h2>Paramètres du contrat</h2>
-    <div class="settings-field">
-      <label for="set-km">Kilométrage total (km)</label>
-      <input id="set-km" type="number" inputmode="numeric" min="1" />
-    </div>
-    <div class="settings-field">
-      <label for="set-months">Durée (mois)</label>
-      <input id="set-months" type="number" inputmode="numeric" min="1" step="1" />
-    </div>
-    <div class="settings-field">
-      <label for="set-start">Date de début</label>
-      <input id="set-start" type="date" />
-    </div>
-    <div class="settings-field">
-      <label for="set-tolerance">Tolérance sans facturation (km)</label>
-      <input id="set-tolerance" type="number" inputmode="numeric" min="0" step="100" />
-    </div>
-    <div class="settings-field">
-      <label for="set-rate">Tarif km supplémentaire (€/km)</label>
-      <input id="set-rate" type="number" inputmode="decimal" min="0" step="0.01" />
-    </div>
-    <div class="btns">
-      <button class="ghost" id="cancel-settings">Annuler</button>
-      <button class="primary" id="save-settings">Enregistrer</button>
+        <div class="stack" style="gap: 12px;">
+          <p class="lbl">Facturation du dépassement</p>
+          <div class="card field-card">
+            <label class="frow">
+              <span>Tolérance sans facturation</span>
+              <span class="fbox"><input id="set-tolerance" type="number" inputmode="numeric" min="0" step="100" /><span class="unit">km</span></span>
+            </label>
+            <label class="frow">
+              <span>Tarif km supplémentaire</span>
+              <span class="fbox"><input id="set-rate" type="number" inputmode="decimal" min="0" step="0.01" /><span class="unit">€/km</span></span>
+            </label>
+          </div>
+          <p class="txt" style="line-height: 1.45;">Au-delà de la tolérance, la totalité de l’excédent est facturée — pas seulement la part qui dépasse la tolérance.</p>
+        </div>
+
+        <div class="stack" style="gap: 12px;">
+          <p class="lbl">Mes données</p>
+          <div class="card" style="padding: 14px;">
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-quiet" id="export-data" style="flex-grow: 1; flex-basis: 0; min-width: 0; padding: 13px 8px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M4 19h16"/></svg>
+                Exporter
+              </button>
+              <button class="btn btn-quiet" id="import-data" style="flex-grow: 1; flex-basis: 0; min-width: 0; padding: 13px 8px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M4 19h16"/></svg>
+                Importer
+              </button>
+            </div>
+            <div class="storage">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0F8069" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="storage-icon" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+              <p class="txt" style="line-height: 1.45;" id="storage-status"></p>
+            </div>
+          </div>
+        </div>
+        <input type="file" id="import-file" accept="application/json,.json" style="display:none" />
+      </div>
+
+      <div class="sheet-foot">
+        <button class="btn btn-outline" id="cancel-settings-2">Annuler</button>
+        <button class="btn btn-ink" id="save-settings">Enregistrer</button>
+      </div>
     </div>
   </dialog>
 

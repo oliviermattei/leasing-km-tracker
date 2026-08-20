@@ -1,12 +1,18 @@
 // Service worker minimal : cache-first pour un usage hors-ligne.
 // Incrémente CACHE_VERSION à chaque déploiement pour invalider l'ancien cache.
-var CACHE_VERSION = 'kmleasing-v1';
+var CACHE_VERSION = 'kmleasing-v4';
 var ASSETS = [
   './',
   './index.html',
   './app.js',
   './manifest.webmanifest',
-  './icon.svg'
+  './icon.svg',
+  './icon-180.png',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './fonts/space-grotesk-latin.woff2',
+  './fonts/archivo-latin.woff2'
 ];
 
 self.addEventListener('install', function (event) {
