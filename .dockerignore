@@ -1,0 +1,5 @@
+_serve.cjs
+_gen_icons_server.cjs
+*.md
+.git
+node_modules
